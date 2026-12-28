@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Available Vehicles</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #f5f5f5;
+    color: #141414;
+    line-height: 1.45;
+  }
+  header {
+    background: #fff;
+    border-bottom: 1px solid #e2e2e2;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+  .head-inner {
+    padding: 14px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .sub {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: #555;
+  }
+  .search-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 260px;
+    max-width: 380px;
+  }
+  #q {
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 14px;
+    border: 1px solid #cfcfcf;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #141414;
+  }
+  #q:focus {
+    outline: none;
+    border-color: #141414;
+    background: #fff;
+  }
+  .count {
+    font-size: 13px;
+    color: #666;
+    white-space: nowrap;
+  }
+  main {
+    padding: 16px 0 48px;
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .car {
+    background: #fff;
+    border: 1px solid #e2e2e2;
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .car-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin-bottom: 8px;
+  }
+  .car-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .num {
+    color: #666;
+    font-weight: 600;
+    margin-right: 4px;
+  }
+  .colour {
+    font-size: 13px;
+    font-weight: 400;
+    color: #666;
+    margin-left: 6px;
+  }
+  .ph-count {
+    font-size: 12px;
+    color: #666;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    font-size: 13.5px;
+    color: #222;
+    margin-bottom: 12px;
+  }
+  .meta span strong {
+    color: #666;
+    font-weight: 600;
+    margin-right: 4px;
+  }
+  .vin {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+  }
+  .photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    gap: 8px;
+  }
+  .thumb {
+    position: relative;
+    display: block;
+    padding: 0;
+    border: 1px solid #e4e4e4;
+    border-radius: 5px;
+    overflow: hidden;
+    background: #eee;
+    aspect-ratio: 4 / 3;
+    cursor: pointer;
+  }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .thumb:hover {
+    border-color: #141414;
+  }
+  .tag {
+    position: absolute;
+    left: 5px;
+    bottom: 5px;
+    background: rgba(0, 0, 0, 0.78);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+  .no-photos {
+    font-size: 13px;
+    color: #777;
+    padding: 10px 12px;
+    background: #fafafa;
+    border: 1px dashed #d8d8d8;
+    border-radius: 5px;
+  }
+  .empty {
+    text-align: center;
+    padding: 40px 16px;
+    color: #666;
+    font-size: 15px;
+  }
+
+  /* Simple full-size photo lightbox */
+  .lb {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.92);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .lb.open { display: flex; }
+  .lb-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    color: #fff;
+    font-size: 14px;
+    background: rgba(0, 0, 0, 0.55);
+  }
+  .lb-close {
+    background: rgba(255, 255, 255, 0.16);
+    border: 0;
+    color: #fff;
+    font-size: 22px;
+    line-height: 1;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .lb-stage {
+    max-width: 100%;
+    max-height: calc(100vh - 96px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 28px;
+  }
+  .lb-stage img {
+    max-width: 100%;
+    max-height: calc(100vh - 96px);
+    object-fit: contain;
+    border-radius: 4px;
+    user-select: none;
+  }
+  .lb-nav {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.18);
+    border: 0;
+    color: #fff;
+    font-size: 28px;
+    width: 44px;
+    height: 56px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lb-nav:hover, .lb-close:hover { background: rgba(255, 255, 255, 0.3); }
+  .lb-prev { left: 12px; }
+  .lb-next { right: 12px; }
+
+  @media (max-width: 600px) {
+    .car { padding: 12px; }
+    .photos { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; }
+    .lb-nav { width: 38px; height: 48px; font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap head-inner">
+    <div>
+      <h1>Available Vehicles</h1>
+      <p class="sub">Click any photo to view full size. Reference the vehicle # or VIN when sending an offer.</p>
+    </div>
+    <div class="search-wrap">
+      <input id="q" type="search" placeholder="Search #, year, make, model, VIN, damage..." autocomplete="off">
+      <span id="cnt" class="count"></span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div id="list" class="list"></div>
+  </div>
+</main>
+
+<div id="lb" class="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="lb-bar">
+    <span id="lbCap"></span>
+    <button type="button" class="lb-close" id="lbClose" aria-label="Close">&times;</button>
+  </div>
+  <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Previous photo">&#8249;</button>
+  <div class="lb-stage"><img id="lbImg" alt=""></div>
+  <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="Next photo">&#8250;</button>
+</div>
+
+<script src="./vehicles.js"></script>
+<script>
+(function () {
+  const vehicles = Array.isArray(window.VEHICLES) ? window.VEHICLES : [];
+  const listEl = document.getElementById("list");
+  const cntEl = document.getElementById("cnt");
+  const qEl = document.getElementById("q");
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+  }[m]));
+
+  function render(items) {
+    cntEl.textContent = `${items.length} / ${vehicles.length}`;
+    if (!items.length) {
+      listEl.innerHTML = `<div class="empty">No matching vehicles.</div>`;
+      return;
+    }
+    listEl.innerHTML = items.map(v => {
+      const title = [v.year, v.make, v.model].filter(Boolean).join(" ");
+      const phHtml = v.photos.length
+        ? `<div class="photos">${v.photos.map((p, i) => `
+            <button type="button" class="thumb" data-num="${v.num}" data-idx="${i}" aria-label="View photo ${i + 1} of ${esc(title)}">
+              <img src="${esc(p.t)}" loading="lazy" decoding="async" alt="${esc(title)} photo ${i + 1}">
+              ${p.k === "odometer" ? `<span class="tag">Odometer</span>` : ""}
+            </button>`).join("")}</div>`
+        : `<div class="no-photos">Photos not available yet.</div>`;
+
+      return `<article class="car">
+        <div class="car-top">
+          <h2 class="car-title">
+            <span class="num">#${v.num}</span> ${esc(title)}${v.colour ? `<span class="colour">${esc(v.colour)}</span>` : ""}
+          </h2>
+          <span class="ph-count">${v.photos.length} photo${v.photos.length === 1 ? "" : "s"}</span>
+        </div>
+        <div class="meta">
+          <span><strong>Damage:</strong> ${esc(v.damage)}</span>
+          ${v.vin ? `<span><strong>VIN:</strong> <span class="vin">${esc(v.vin)}</span></span>` : ""}
+          ${v.odometer_km ? `<span><strong>Odometer:</strong> ${Number(v.odometer_km).toLocaleString("en-CA")} km</span>` : ""}
+        </div>
+        ${phHtml}
+      </article>`;
+    }).join("");
+  }
+
+  function filter() {
+    const raw = qEl.value.trim().toLowerCase();
+    if (!raw) return render(vehicles);
+    const tokens = raw.split(/\s+/).filter(Boolean);
+    const matched = vehicles.filter(v => {
+      const hay = `#${v.num} ${v.num} ${v.year} ${v.make} ${v.model} ${v.colour || ""} ${v.vin || ""} ${v.damage || ""}`.toLowerCase();
+      return tokens.every(t => hay.includes(t));
+    });
+    render(matched);
+  }
+
+  qEl.addEventListener("input", filter);
+  render(vehicles);
+
+  // Lightbox
+  const lb = document.getElementById("lb");
+  const lbImg = document.getElementById("lbImg");
+  const lbCap = document.getElementById("lbCap");
+  const lbPrev = document.getElementById("lbPrev");
+  const lbNext = document.getElementById("lbNext");
+  const lbClose = document.getElementById("lbClose");
+  let activeCar = null, activeIdx = 0;
+
+  function showPhoto(car, idx) {
+    activeCar = car;
+    activeIdx = (idx + car.photos.length) % car.photos.length;
+    const p = car.photos[activeIdx];
+    const title = `#${car.num} · ${[car.year, car.make, car.model].filter(Boolean).join(" ")}`;
+    lbImg.src = p.f;
+    lbImg.alt = title;
+    lbCap.textContent = `${title} — Photo ${activeIdx + 1} / ${car.photos.length}${p.k === "odometer" ? " (Odometer)" : ""}`;
+    lbPrev.style.display = car.photos.length > 1 ? "" : "none";
+    lbNext.style.display = car.photos.length > 1 ? "" : "none";
+    lb.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeLb() {
+    lb.classList.remove("open");
+    lbImg.src = "";
+    document.body.style.overflow = "";
+    activeCar = null;
+  }
+
+  listEl.addEventListener("click", ev => {
+    const btn = ev.target.closest(".thumb");
+    if (!btn) return;
+    const car = vehicles.find(v => v.num === Number(btn.dataset.num));
+    if (car) showPhoto(car, Number(btn.dataset.idx));
+  });
+
+  lbPrev.addEventListener("click", () => activeCar && showPhoto(activeCar, activeIdx - 1));
+  lbNext.addEventListener("click", () => activeCar && showPhoto(activeCar, activeIdx + 1));
+  lbClose.addEventListener("click", closeLb);
+  lb.addEventListener("click", ev => { if (ev.target === lb) closeLb(); });
+
+  document.addEventListener("keydown", ev => {
+    if (!activeCar) return;
+    if (ev.key === "Escape") closeLb();
+    else if (ev.key === "ArrowLeft") showPhoto(activeCar, activeIdx - 1);
+    else if (ev.key === "ArrowRight") showPhoto(activeCar, activeIdx + 1);
+  });
+
+  let touchX = null;
+  lb.addEventListener("touchstart", ev => { touchX = ev.touches[0].clientX; }, { passive: true });
+  lb.addEventListener("touchend", ev => {
+    if (touchX == null || !activeCar) return;
+    const dx = ev.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 40) showPhoto(activeCar, activeIdx + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>
