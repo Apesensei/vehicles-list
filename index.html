@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Available Vehicles</title>
+<title>MSA Auto Recycling · Available Vehicles</title>
+<link rel="icon" type="image/svg+xml" href="brand/msa-favicon.svg?v=3">
 <style>
   * { box-sizing: border-box; }
   body {
@@ -259,15 +260,23 @@
     .photos { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; }
     .lb-nav { width: 38px; height: 48px; font-size: 24px; }
   }
+  .vp-brand { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .vp-logo { height: 40px; width: auto; display: block; flex: none; }
+  .vp-sep { width: 1px; height: 30px; background: #e2e2e2; flex: none; }
+  @media (max-width: 600px) { .vp-logo { height: 32px; } .vp-sep { display: none; } }
 </style>
 </head>
 <body>
 
 <header>
   <div class="wrap head-inner">
-    <div>
-      <h1>Available Vehicles</h1>
-      <p class="sub">Click any photo to view full size. Reference the vehicle # or VIN when sending an offer.</p>
+    <div class="vp-brand">
+      <img src="brand/msa-logo-light.svg?v=3" alt="MSA Auto Recycling" class="vp-logo" width="91" height="40">
+      <span class="vp-sep" aria-hidden="true"></span>
+      <div>
+        <h1>Available Vehicles</h1>
+        <p class="sub">Click any photo to view full size. Reference the vehicle # or VIN when sending an offer.</p>
+      </div>
     </div>
     <div class="search-wrap">
       <input id="q" type="search" placeholder="Search #, year, make, model, VIN, damage..." autocomplete="off">
